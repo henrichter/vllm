@@ -425,6 +425,7 @@ class CompilationConfig:
         [vllm.config.CompilationConfig.cudagraph_copy_inputs]
     - Inductor compilation:
         - [`compile_sizes`][vllm.config.CompilationConfig.compile_sizes]
+        - [`max_compile_size`][vllm.config.CompilationConfig.max_compile_size]
         - [`compile_ranges_endpoints`]
             [vllm.config.CompilationConfig.compile_ranges_endpoints]
         - [`inductor_compile_config`]
@@ -576,6 +577,14 @@ class CompilationConfig:
     """Sizes to compile for inductor. In addition
     to integers, it also supports "cudagraph_capture_sizes" to
     specify the sizes for cudagraph capture."""
+
+    max_compile_size: int | None = None
+    """The maximum compile size for inductor.
+
+    If compile_sizes is not specified, auto-generates compile_sizes as
+    list(range(1, max_compile_size + 1)).
+    Ignored if compile_sizes is explicitly set.
+    """
 
     compile_ranges_endpoints: list[int] | None = None
     """Endpoints for Inductor compile ranges.
@@ -1127,6 +1136,8 @@ class CompilationConfig:
                 else:
                     assert isinstance(x, int)
                     computed_compile_sizes.append(x)
+        elif self.max_compile_size is not None:
+            computed_compile_sizes = list(range(1, self.max_compile_size + 1))
         self.compile_sizes = computed_compile_sizes  # type: ignore
 
         # make sure the sizes are in ascending order
